@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: listing-trust-score
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/trustscore}
+    username: ${DB_USER:trustscore}
+    password: ${DB_PASSWORD:trustscore}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    web:
+      pageable:
+        # Stable page JSON: {"content": [...], "page": {"size", "number", "totalElements", "totalPages"}}
+        serialization-mode: via-dto
+
+trust:
+  pricing:
+    dataset: classpath:data/cardekho_listings.csv
+    # The CarDekho dataset was collected in 2020; car age is measured from this year during training.
+    market-year: 2020
+    min-count: 5
+    # Used-car prices have risen since 2020. Set this from a recent price sample; 1.0 = 2020 prices.
+    market-index: ${MARKET_INDEX:1.0}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
