@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.n3h4a.trustscore.audit.MarketAuditResponse;
 import com.n3h4a.trustscore.audit.MarketAuditService;
+import com.n3h4a.trustscore.audit.ModelCardResponse;
+import com.n3h4a.trustscore.audit.ModelCardService;
 import com.n3h4a.trustscore.pricing.CarSpec;
 import com.n3h4a.trustscore.pricing.OwnerCount;
 import com.n3h4a.trustscore.pricing.PriceModel;
@@ -30,13 +32,15 @@ public class MarketController {
     private final PriceModel priceModel;
     private final PricingProperties pricing;
     private final MarketAuditService audit;
+    private final ModelCardService modelCard;
     private final Clock clock;
 
     public MarketController(PriceModel priceModel, PricingProperties pricing, MarketAuditService audit,
-                            Clock clock) {
+                            ModelCardService modelCard, Clock clock) {
         this.priceModel = priceModel;
         this.pricing = pricing;
         this.audit = audit;
+        this.modelCard = modelCard;
         this.clock = clock;
     }
 
@@ -61,5 +65,11 @@ public class MarketController {
     @GetMapping("/audit")
     public MarketAuditResponse audit() {
         return audit.audit();
+    }
+
+    /** Accuracy of the price model on listings held out from training, with every prediction. */
+    @GetMapping("/model-card")
+    public ModelCardResponse modelCard() {
+        return modelCard.modelCard();
     }
 }

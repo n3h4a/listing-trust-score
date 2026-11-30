@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listing Trust Score</title>
+  <meta name="description" content="Trust scoring for used-car dealer listings: bait prices, phantom listings, odometer rollback, missing RC and dealer history.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232370cd' d='M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3Z'/%3E%3Cpath fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="var(--accent)" d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3Z"/>
+        <path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8.5 12 2.5 2.5 4.5-5"/>
+      </svg>
+      Listing Trust Score
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="check">Check a listing</button>
+      <button role="tab" aria-selected="false" data-tab="insights">Market insights</button>
+      <button role="tab" aria-selected="false" data-tab="queue">Moderation queue</button>
+    </nav>
+    <div class="top-links">
+      <a href="swagger-ui/index.html">API docs</a>
+      <a href="https://github.com/n3h4a/listing-trust-score">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1 id="hero-title">Is this used-car listing safe to show buyers?</h1>
+    <p id="hero-sub">Every listing gets a score out of 100 the moment it is posted, with the reasons spelled out:
+      bait prices, the same car listed by two dealers, rolled-back odometers, a missing RC, and dealers with
+      unfinished RC transfers.</p>
+  </div>
+
+  <main>
+    <!-- Check a listing -->
+    <section class="panel" id="panel-check">
+      <div class="check-grid">
+        <form class="card" id="listing-form" novalidate>
+          <h2>Listing details</h2>
+          <p class="sub">Start from an example, or enter your own car.</p>
+          <div class="presets">
+            <button type="button" class="preset" data-preset="clean">Clean certified car</button>
+            <button type="button" class="preset" data-preset="phantom">Bait-priced phantom</button>
+            <button type="button" class="preset" data-preset="odometer">Rolled-back odometer</button>
+          </div>
+          <div class="fields">
+            <div class="field full"><label for="dealerId">Dealer</label><select id="dealerId" name="dealerId"></select></div>
+            <div class="field"><label for="make">Make</label><input id="make" name="make" required></div>
+            <div class="field"><label for="model">Model</label><input id="model" name="model" required></div>
+            <div class="field"><label for="year">Year</label><input id="year" name="year" type="number" min="1980" required></div>
+            <div class="field"><label for="kmDriven">Km driven</label><input id="kmDriven" name="kmDriven" type="number" min="0" required></div>
+            <div class="field"><label for="fuel">Fuel</label>
+              <select id="fuel" name="fuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>LPG</option><option>Electric</option></select></div>
+            <div class="field"><label for="transmission">Gearbox</label>
+              <select id="transmission" name="transmission"><option>Manual</option><option>Automatic</option></select></div>
+            <div class="field"><label for="owners">Owners</label>
+              <select id="owners" name="owners">
+                <option value="FIRST">First owner</option><option value="SECOND">Second owner</option>
+                <option value="THIRD">Third owner</option><option value="FOURTH_OR_MORE">Fourth or more</option>
+                <option value="TEST_DRIVE_CAR">Test-drive car</option>
+              </select></div>
+            <div class="field"><label for="askingPrice">Asking price (₹)</label><input id="askingPrice" name="askingPrice" type="number" min="1" required></div>
+            <div class="field"><label for="registrationNumber">Registration no.</label><input id="registrationNumber" name="registrationNumber" placeholder="RJ14 CX 4821"></div>
+            <div class="field"><label for="insuranceValidUntil">Insurance valid until</label><input id="insuranceValidUntil" name="insuranceValidUntil" type="date"></div>
+            <div class="checks">
+              <label><input type="checkbox" name="rcAvailable" checked> RC available</label>
+              <label><input type="checkbox" name="serviceHistoryAvailable" checked> Service history</label>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn primary" id="btn-check">Check score</button>
+            <button type="button" class="btn" id="btn-publish">Publish listing</button>
+          </div>
+          <p class="hint">“Check score” is a dry run and saves nothing. “Publish” saves the listing, so later listings are checked against it for duplicates.</p>
+        </form>
+
+        <div class="card" id="result" aria-live="polite">
+          <div class="empty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3Z"/>
+            </svg>
+            <div>Pick an example on the left, or fill in a listing, to see its trust score.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Market insights -->
+    <section class="panel" id="panel-insights" hidden>
+      <div class="kpis" id="kpis"></div>
+      <div class="chart-grid">
+        <div class="card">
+          <h2>Listings flagged, by seller type</h2>
+          <p class="sub">Share with a price or odometer finding, across the distinct CarDekho listings.</p>
+          <div class="chart" id="chart-seller"></div>
+        </div>
+        <div class="card">
+          <h2>What the checks found</h2>
+          <p class="sub">Number of listings with each finding.</p>
+          <div class="chart" id="chart-findings"></div>
+        </div>
+        <div class="card wide">
+          <h2>Fair price vs actual price, on listings the model never saw</h2>
+          <p class="sub" id="fit-sub">Each dot is one held-out listing. The shaded band is the normal range; dots outside it would be flagged.</p>
+          <div class="chart" id="chart-fit"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Moderation queue -->
+    <section class="panel" id="panel-queue" hidden>
+      <div class="card">
+        <h2>Moderation queue</h2>
+        <p class="sub">Published listings by band, newest first. Click a row to see why it got its score.</p>
+        <div class="seg" role="group" aria-label="Band">
+          <button data-band="HIGH_RISK" aria-pressed="true">High risk</button>
+          <button data-band="REVIEW" aria-pressed="false">Review</button>
+          <button data-band="TRUSTED" aria-pressed="false">Trusted</button>
+        </div>
+        <div class="table-scroll" id="queue"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Price model trained on 4,340 public CarDekho listings. An independent project by
+    <a href="https://github.com/n3h4a">Neha Karamchandani</a>; not affiliated with CarDekho Group.
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

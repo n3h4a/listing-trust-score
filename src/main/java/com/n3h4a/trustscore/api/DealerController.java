@@ -1,6 +1,7 @@
 package com.n3h4a.trustscore.api;
 
 import java.net.URI;
+import java.util.List;
 
 import jakarta.validation.Valid;
 
@@ -29,6 +30,11 @@ public class DealerController {
     public ResponseEntity<DealerResponse> create(@Valid @RequestBody CreateDealerRequest request) {
         DealerResponse dealer = service.create(request);
         return ResponseEntity.created(URI.create("/api/v1/dealers/" + dealer.id())).body(dealer);
+    }
+
+    @GetMapping
+    public List<DealerResponse> list() {
+        return service.list();
     }
 
     @GetMapping("/{id}")

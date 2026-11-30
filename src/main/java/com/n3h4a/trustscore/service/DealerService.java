@@ -1,5 +1,8 @@
 package com.n3h4a.trustscore.service;
 
+import java.util.List;
+
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +35,11 @@ public class DealerService {
     @Transactional(readOnly = true)
     public DealerResponse get(long id) {
         return toResponse(find(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<DealerResponse> list() {
+        return dealers.findAll(Sort.by("id")).stream().map(this::toResponse).toList();
     }
 
     @Transactional

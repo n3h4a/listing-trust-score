@@ -26,6 +26,13 @@ trust:
     # Used-car prices have risen since 2020. Set this from a recent price sample; 1.0 = 2020 prices.
     market-index: ${MARKET_INDEX:1.0}
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
 management:
   endpoints:
     web:

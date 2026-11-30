@@ -19,6 +19,7 @@ import com.n3h4a.trustscore.api.ListingResponse;
 import com.n3h4a.trustscore.api.TrustReportResponse;
 import com.n3h4a.trustscore.checks.DealerSnapshot;
 import com.n3h4a.trustscore.checks.DuplicateMatch;
+import com.n3h4a.trustscore.checks.Finding;
 import com.n3h4a.trustscore.checks.ListingFacts;
 import com.n3h4a.trustscore.checks.RegistrationNumber;
 import com.n3h4a.trustscore.domain.Dealer;
@@ -83,8 +84,8 @@ public class ListingService {
     @Transactional(readOnly = true)
     public TrustReportResponse check(CreateListingRequest request) {
         Evaluation evaluation = evaluate(request, dealer(request.dealerId()));
-        return new TrustReportResponse(null, evaluation.result().score(), evaluation.result().band(),
-                evaluation.fairPrice(), evaluation.result().findings(), Instant.now(clock));
+        return response(null, evaluation.result().score(), evaluation.result().band(), evaluation.fairPrice(),
+                evaluation.result().findings(), Instant.now(clock));
     }
 
     @Transactional(readOnly = true)
@@ -96,7 +97,7 @@ public class ListingService {
     public TrustReportResponse latestReport(long listingId) {
         listing(listingId);
         return reports.findFirstByListingIdOrderByCreatedAtDescIdDesc(listingId)
-                .map(ListingService::toResponse)
+                .map(this::toResponse)
                 .orElseThrow(() -> new NotFoundException("No trust report for listing " + listingId));
     }
 
@@ -165,9 +166,22 @@ public class ListingService {
         return listings.findById(id).orElseThrow(() -> new NotFoundException("Listing " + id + " not found"));
     }
 
-    private static TrustReportResponse toResponse(TrustReport report) {
-        return new TrustReportResponse(report.getListing().getId(), report.getScore(), report.getBand(),
-                report.getFairPrice(), report.getFindings(), report.getCreatedAt());
+    private TrustReportResponse toResponse(TrustReport report) {
+        return response(report.getListing().getId(), report.getScore(), report.getBand(), report.getFairPrice(),
+                report.getFindings(), report.getCreatedAt());
+    }
+
+    /** Adds the normal price range: the fair price shrunk or stretched by two standard deviations. */
+    private TrustReportResponse response(Long listingId, int score, TrustBand band, Long fairPrice,
+                                         List<Finding> findings, Instant createdAt) {
+        Long low = null;
+        Long high = null;
+        if (fairPrice != null) {
+            double factor = Math.exp(2 * priceModel.logStdDev());
+            low = Math.round(fairPrice / factor);
+            high = Math.round(fairPrice * factor);
+        }
+        return new TrustReportResponse(listingId, score, band, fairPrice, low, high, findings, createdAt);
     }
 
     private record Evaluation(CarSpec spec, Optional<String> registration, ScoreResult result, Long fairPrice) {

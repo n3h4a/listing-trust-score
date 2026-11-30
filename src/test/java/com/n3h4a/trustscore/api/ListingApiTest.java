@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.lessThan;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -115,7 +116,13 @@ class ListingApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.listingId").value(id))
                 .andExpect(jsonPath("$.score").value(100))
-                .andExpect(jsonPath("$.fairPrice").value(greaterThan(0)));
+                .andExpect(jsonPath("$.fairPrice").value(greaterThan(0)))
+                .andExpect(jsonPath("$.normalRangeLow").value(lessThan(created.at("/trustReport/fairPrice").asInt())))
+                .andExpect(jsonPath("$.normalRangeHigh").value(greaterThan(created.at("/trustReport/fairPrice").asInt())));
+
+        mvc.perform(get("/api/v1/dealers"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id").value(hasItem((int) dealer)));
     }
 
     @Test
@@ -251,5 +258,30 @@ class ListingApiTest {
                 .andExpect(jsonPath("$.findingCounts.PRICE_TOO_LOW").value(greaterThan(0)))
                 .andExpect(jsonPath("$.flaggedBySellerType.Dealer.rows").value(greaterThan(0)))
                 .andExpect(jsonPath("$.findingCounts").value(not(hasItem("PRICE_UNVERIFIED"))));
+    }
+
+    @Test
+    void modelCardReportsHeldOutAccuracy() throws Exception {
+        String body = mvc.perform(get("/api/v1/market/model-card"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.r2").value(greaterThan(0.85)))
+                .andExpect(jsonPath("$.medianErrorPercent").value(lessThan(20.0)))
+                .andExpect(jsonPath("$.withinNormalRange").value(greaterThan(90.0)))
+                .andReturn().getResponse().getContentAsString();
+        JsonNode card = json.readTree(body);
+        assertThat(card.get("points")).hasSize(card.get("holdoutRows").asInt());
+        assertThat(card.get("trainingRows").asInt() + card.get("holdoutRows").asInt()).isLessThanOrEqualTo(3577);
+    }
+
+    @Test
+    void demoPageAndApiDocsAreServed() throws Exception {
+        mvc.perform(get("/index.html"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(containsString("Listing Trust Score")));
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("Listing Trust Score API"))
+                .andExpect(jsonPath("$.paths['/api/v1/listings/check']").exists());
     }
 }
