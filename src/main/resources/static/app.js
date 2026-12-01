@@ -12,6 +12,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const $ = (sel, root = document) => root.querySelector(sel);
 
 async function api(path, options = {}) {
+  // Static demo (GitHub Pages): the same API, answered in the browser by demo-engine.js.
+  if (window.TRUST_STATIC && window.TrustDemo) return window.TrustDemo.api(path, options);
   const res = await fetch(`${API}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
@@ -418,4 +420,13 @@ async function loadQueue() {
 loadDealers()
   .then(() => fillForm(PRESETS.clean()))
   .catch((err) => { $('#result').innerHTML = `<div class="error">Could not reach the API: ${esc(err.message)}</div>`; });
+if (window.TRUST_STATIC) {
+  $('#api-docs-link').hidden = true;
+  $('#static-note').hidden = false;
+  $('#reset-demo').addEventListener('click', (e) => {
+    e.preventDefault();
+    window.TrustDemo.reset();
+    location.reload();
+  });
+}
 showTab(['insights', 'queue'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'check');

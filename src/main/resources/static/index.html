@@ -24,13 +24,18 @@
       <button role="tab" aria-selected="false" data-tab="queue">Moderation queue</button>
     </nav>
     <div class="top-links">
-      <a href="swagger-ui/index.html">API docs</a>
+      <a href="swagger-ui/index.html" id="api-docs-link">API docs</a>
       <a href="https://github.com/n3h4a/listing-trust-score">GitHub</a>
     </div>
   </div>
 </header>
 
 <div class="wrap">
+  <div class="static-note" id="static-note" hidden>
+    <b>Live demo.</b> Everything runs in your browser using the same price model and checks as the
+    <a href="https://github.com/n3h4a/listing-trust-score">Spring Boot service</a>. Listings you publish are saved only in this browser.
+    <a href="#" id="reset-demo">Reset demo</a>
+  </div>
   <div class="hero">
     <h1 id="hero-title">Is this used-car listing safe to show buyers?</h1>
     <p id="hero-sub">Every listing gets a score out of 100 the moment it is posted, with the reasons spelled out:
@@ -135,6 +140,8 @@
   </footer>
 </div>
 
+<script src="config.js"></script>
+<script src="demo-engine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

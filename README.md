@@ -8,6 +8,10 @@
 
 **A trust score for every used-car listing, the moment it is posted.**
 
+### ▶ [Try the live demo](https://n3h4a.github.io/listing-trust-score/)
+
+<sub>Runs in your browser with the same price model and checks as the Spring Boot service; a build step verifies the two give identical results.</sub>
+
 The service scores each dealer listing from 0 to 100 and explains every point it takes off:
 - bait prices
 - the same car listed by two dealers
@@ -119,6 +123,10 @@ Measured on a held-out 20% that the model never saw (`GET /api/v1/market/model-c
 The price check flags a listing only when it falls **outside the normal range**: the fair price divided or multiplied by e^(2σ), about 1.75. In other words, two standard deviations of the model's own error. Where prices are harder to predict, the range is wider. Brand-level estimates have their severity lowered by one step. The model is Apache Commons Math OLS in plain Java, so there's no separate Python service to deploy.
 
 ## Try it
+
+**In the browser:** [n3h4a.github.io/listing-trust-score](https://n3h4a.github.io/listing-trust-score/). The static demo is built by `scripts/build-static-site.sh`: it exports the trained model and market data from the Java code, and a parity check confirms the browser engine prices every test car exactly like the Java `PriceModel` before each deploy.
+
+**The full service:**
 
 ```bash
 docker compose up --build

@@ -147,6 +147,24 @@ public final class PriceModel {
         return x;
     }
 
+    /**
+     * Everything needed to reproduce {@link #estimate} elsewhere. The static browser demo loads this
+     * as JSON, and a test checks the two implementations agree.
+     */
+    public ModelParams params() {
+        return new ModelParams(marketYear, MAX_AGE, MAKE_PREFIX, logStdDev, coefficients.clone(), fuel.params(),
+                transmission.params(), sellerType.params(), modelKey.params(), listingsPerKey);
+    }
+
+    public record CategoricalParams(String baseline, List<String> columns) {
+    }
+
+    public record ModelParams(int marketYear, int maxAge, String makePrefix, double logStdDev,
+                              double[] coefficients, CategoricalParams fuel, CategoricalParams transmission,
+                              CategoricalParams sellerType, CategoricalParams modelKey,
+                              Map<String, Integer> listingsPerKey) {
+    }
+
     public double logStdDev() {
         return logStdDev;
     }

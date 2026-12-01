@@ -40,6 +40,11 @@ final class CategoricalFeature {
         return new CategoricalFeature(baseline, Collections.unmodifiableList(columns));
     }
 
+    /** The encoding as plain data, so another implementation (the static demo) can reproduce it. */
+    PriceModel.CategoricalParams params() {
+        return new PriceModel.CategoricalParams(baseline, columns);
+    }
+
     int width() {
         return columns.size();
     }
