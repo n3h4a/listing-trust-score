@@ -211,6 +211,10 @@ flowchart TB
 
 `src/main/resources/data/cardekho_listings.csv` is the public "Vehicle dataset from CarDekho" (Kaggle, `CAR DETAILS FROM CAR DEKHO.csv`): 4,340 listings with name, year, selling price, km, fuel, seller type, transmission and owner.
 
+## Licence
+
+The code is released under the [MIT licence](LICENSE). The CarDekho dataset in `src/main/resources/data/` is third-party data and keeps its original licence from Kaggle.
+
 ---
 
 An independent project by [Neha Karamchandani](https://github.com/n3h4a). Not affiliated with or endorsed by CarDekho Group.
